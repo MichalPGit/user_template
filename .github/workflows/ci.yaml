@@ -75,6 +75,66 @@ jobs:
           path: coverage.xml
           if-no-files-found: warn
 
+  mutation:
+    name: mutation testing (mutmut)
+    needs: pytest
+    runs-on: ubuntu-latest
+    env:
+      MIN_MUTATION_SCORE: "60"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install mutmut
+        run: python -m pip install --quiet mutmut==3.9.0 pytest
+
+      - name: Run mutation tests
+        run: mutmut run
+
+      - name: Export mutation report
+        if: always()
+        run: |
+          mutmut export-cicd-stats
+          mutmut results --all true > mutants/mutmut-results.txt || true
+
+      - name: Upload mutation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-report
+          path: |
+            mutants/mutmut-cicd-stats.json
+            mutants/mutmut-results.txt
+          if-no-files-found: warn
+
+      - name: Check mutation score
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import sys
+
+          stats = json.load(open("mutants/mutmut-cicd-stats.json"))
+          minimum = float(os.environ["MIN_MUTATION_SCORE"])
+          total = stats["total"] - stats["skipped"]
+          if total == 0:
+              sys.exit("Brak mutantów do oceny: mutation score nieobliczalny.")
+          score = 100 * stats["killed"] / total
+          line = (
+              f"Mutation score: {score:.1f}% (próg {minimum:.0f}%): "
+              f"zabite {stats['killed']}, przetrwałe {stats['survived']}, "
+              f"bez testów {stats['no_tests']}, razem {total}"
+          )
+          print(line)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write(f"### Mutation testing\n\n{line}\n")
+          if score < minimum:
+              sys.exit(f"Mutation score {score:.1f}% poniżej progu {minimum:.0f}%.")
+          PY
+
   trivy:
     name: trivy config
     runs-on: ubuntu-latest

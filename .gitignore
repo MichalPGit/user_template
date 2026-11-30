@@ -25,9 +25,10 @@ override.tf.json
 *.env
 credentials/
 
-# Python: raporty pokrycia
+# Python: raporty pokrycia i testy mutacyjne
 coverage.xml
 .coverage
+mutants/
 
 # System / edytory
 .DS_Store
