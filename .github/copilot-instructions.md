@@ -76,7 +76,7 @@ Testów nie ma. Weryfikacją jest `fmt` + `validate` + `plan`.
 - `skills/plan-review/SKILL.md`: uruchamia `terraform plan` i przekazuje wynik agentowi `tf-reviewer`.
 - Auto-zatwierdzanie poleceń terminala (tylko odczyt: `plan`, `validate`, `az ... list/show` itd.) jest w
   `.devcontainer/devcontainer.json` (`chat.tools.terminal.autoApprove`). `apply`/`destroy` zawsze wymagają zgody.
-- CI: `workflows/ci.yaml` (fmt + validate oraz job `trivy config` dla HIGH/CRITICAL, na razie tylko raportujący, na PR/push do `main`).
+- CI: `workflows/ci.yaml` (fmt + validate, ruff, job `pytest` z coverage `--cov-branch` i progiem 80% oraz artefaktem `coverage-report` (`coverage.xml`), a także job `trivy config` dla HIGH/CRITICAL, na razie tylko raportujący; uruchamiany na każdym PR i na push do `main`).
   `workflows/cd.yaml` uruchamiany ręcznie (plan, potem apply za zatwierdzeniem w środowisku `production`).
   `workflows/codex-review.yaml` robi code review PR-a i bierze zasady z tego pliku.
 - `INSTRUKCJE.md` to instrukcja dla kursanta (setup, zasady, typowe błędy). Przy zmianie zasad demo aktualizuj

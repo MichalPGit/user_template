@@ -25,6 +25,10 @@ override.tf.json
 *.env
 credentials/
 
+# Python: raporty pokrycia
+coverage.xml
+.coverage
+
 # System / edytory
 .DS_Store
 .idea/
