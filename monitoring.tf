@@ -16,6 +16,7 @@ resource "azurerm_monitor_action_group" "main" {
   }
 }
 
+# Activity log alert jest zasobem globalnym, więc location = "global" (wyjątek od var.location).
 resource "azurerm_monitor_activity_log_alert" "deletes" {
   name                = "alert-resource-delete"
   resource_group_name = data.azurerm_resource_group.main.name
